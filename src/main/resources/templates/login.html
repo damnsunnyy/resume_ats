@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>System Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: gray;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logout {
+            color: green;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+
+    <h2>System Login</h2>
+    <div class="subtitle">Login as Admin or User</div>
+
+    <!-- ERROR MESSAGE -->
+    <div th:if="${param.error}" class="error">
+        Invalid username or password
+    </div>
+
+    <!-- LOGOUT MESSAGE -->
+    <div th:if="${param.logout}" class="logout">
+        You have been logged out successfully
+    </div>
+
+    <form th:action="@{/login}" method="post">
+
+        <input type="text" name="username" placeholder="Enter Username" required />
+
+        <input type="password" name="password" placeholder="Enter Password" required />
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <div class="login-link">
+        Don't have an account? <a th:href="@{/signup}">Sign up here</a>
+    </div>
+
+</div>
+
+</body>
+</html>

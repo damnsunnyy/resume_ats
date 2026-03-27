@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard - ATS System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6f8; }
+        .navbar { background: #2c3e50; }
+        .stat-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .score-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        .score-high { background: #d4edda; color: #155724; }
+        .score-medium { background: #ffc107; color: #856404; }
+        .score-low { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">ATS System</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/}">Home</a>
+                <a class="nav-link" th:href="@{/jobs}">Jobs</a>
+                <a class="nav-link active" th:href="@{/admin/dashboard}">Dashboard</a>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-link nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="mb-4">📊 Admin Dashboard</h2>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card bg-primary text-white p-4">
+                    <h5>Total Resumes</h5>
+                    <h2 th:text="${#lists.size(scores)}">0</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card bg-success text-white p-4">
+                    <h5>Total Jobs</h5>
+                    <h2 th:text="${jobCount}">0</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card bg-info text-white p-4">
+                    <h5>Avg Match Score</h5>
+                    <h2 th:text="${#numbers.formatDecimal(avgScore, 1, 1) + '%'}">0%</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col">
+                <a th:href="@{/jobs/new}" class="btn btn-primary">➕ Post New Job</a>
+                <a th:href="@{/jobs}" class="btn btn-outline-secondary">📋 View All Jobs</a>
+            </div>
+        </div>
+
+        <!-- Resume Table -->
+        <div class="table-container p-4">
+            <h4 class="mb-3">📄 Recent Resume Submissions</h4>
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Candidate Name</th>
+                        <th>Job ID</th>
+                        <th>Match Score</th>
+                        <th>Resume Link</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="score : ${scores}">
+                        <td th:text="${score.id}">1</td>
+                        <td th:text="${score.candidateName}">John Doe</td>
+                        <td th:text="${score.jobId}">1</td>
+                        <td>
+                            <span class="score-badge" 
+                                  th:classappend="${score.semanticScore >= 70} ? 'score-high' : (${score.semanticScore >= 40} ? 'score-medium' : 'score-low')"
+                                  th:text="${#numbers.formatDecimal(score.semanticScore, 1, 1)} + '%'">
+                                85%
+                            </span>
+                        </td>
+                        <td>
+                            <a th:href="${score.driveLink}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/delete/' + ${score.id}}" 
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Delete this record?')">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert alert-info" th:if="${#lists.isEmpty(scores)}">
+                No resumes uploaded yet. 
+                <a th:href="@{/jobs/new}">Post a job to get started</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

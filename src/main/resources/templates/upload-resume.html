@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Upload Resume</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .logout {
+            float: right;
+            color: #dc3545;
+            text-decoration: none;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="/logout" class="logout">Logout</a>
+    <h1>Upload Resume</h1>
+    
+    <!-- Error Message Display -->
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+    
+    <form th:action="@{/resume/upload}" method="post" enctype="multipart/form-data">
+        
+        <label for="file">Select Resume (PDF/DOCX):</label>
+        <input type="file" name="file" id="file" accept=".pdf,.docx,.doc" required />
+        
+        <label for="jobDesc">Job Description:</label>
+        <textarea name="jobDesc" id="jobDesc" rows="6" required placeholder="Paste job description here..."></textarea>
+        
+        <button type="submit">Upload and Calculate Score</button>
+    </form>
+</div>
+</body>
+</html>
+

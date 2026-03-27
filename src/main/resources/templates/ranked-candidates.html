@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Ranked Candidates - ATS System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6f8; }
+        .navbar { background: #2c3e50; }
+        .score-badge {
+            font-size: 1.2em;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        .score-high { background: #28a745; color: white; }
+        .score-medium { background: #ffc107; color: black; }
+        .score-low { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">ATS System</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/}">Home</a>
+                <a class="nav-link" th:href="@{/jobs}">Jobs</a>
+                <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-link nav-link">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Ranked Candidates</h2>
+            <a th:href="@{/jobs}" class="btn btn-secondary">Back to Jobs</a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title" th:text="${jobTitle}">Job Title</h5>
+            </div>
+        </div>
+
+        <table class="table table-hover bg-white rounded">
+            <thead class="table-dark">
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate Name</th>
+                    <th>Match Score</th>
+                    <th>Resume Link</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="candidate, iterStat : ${candidates}">
+                    <td th:text="${iterStat.count}">1</td>
+                    <td th:text="${candidate.candidateName}">Candidate Name</td>
+                    <td>
+                        <span class="score-badge" 
+                              th:classappend="${candidate.semanticScore >= 70} ? 'score-high' : (${candidate.semanticScore >= 40} ? 'score-medium' : 'score-low')"
+                              th:text="${#numbers.formatDecimal(candidate.semanticScore, 1, 1)} + '%'">
+                            85%
+                        </span>
+                    </td>
+                    <td>
+                        <a th:href="${candidate.driveLink}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            View Resume
+                        </a>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" 
+                                th:data-bs-target="'#modal-' + ${candidate.id}">
+                            View Analysis
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="alert alert-info" th:if="${#lists.isEmpty(candidates)}">
+            No candidates have applied for this job yet.
+        </div>
+    </div>
+
+    <!-- Analysis Modals -->
+    <div th:each="candidate : ${candidates}">
+        <div class="modal fade" th:id="'modal-' + ${candidate.id}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:text="${candidate.candidateName}">Candidate Analysis</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h6>Match Score: <span th:text="${#numbers.formatDecimal(candidate.semanticScore, 1, 1)} + '%'">85%</span></h6>
+                        <hr>
+                        <div th:if="${candidate.explanation}">
+                            <h6>AI Analysis:</h6>
+                            <p th:text="${candidate.explanation}">Analysis explanation...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
