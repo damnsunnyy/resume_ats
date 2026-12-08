@@ -70,7 +70,7 @@
         <input type="file" name="file" id="file" accept=".pdf,.docx,.doc" required />
         
         <label for="jobDesc">Job Description:</label>
-        <textarea name="jobDesc" id="jobDesc" rows="6" required placeholder="Paste job description here..."></textarea>
+        <textarea name="jobDesc" id="jobDesc" rows="6" required placeholder="Paste job description here..." th:text="${jobDesc}"></textarea>
         
         <button type="submit">Upload and Calculate Score</button>
     </form>

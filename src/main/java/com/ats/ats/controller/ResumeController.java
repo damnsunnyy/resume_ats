@@ -6,6 +6,8 @@ import com.ats.ats.service.*;
 import com.ats.ats.service.ai.LlmClient;
 import com.ats.ats.service.matching.MatchingService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,8 @@ import java.security.Principal;
 
 @Controller
 public class ResumeController {
+
+    private static final Logger log = LoggerFactory.getLogger(ResumeController.class);
 
     @Autowired
     private TikaService tika;
@@ -40,8 +44,8 @@ public class ResumeController {
     }
 
     @PostMapping("/resume/upload")
-    public String upload(@RequestParam MultipartFile file,
-                         @RequestParam String jobDesc,
+    public String upload(@RequestParam(required = false) MultipartFile file,
+                         @RequestParam(required = false) String jobDesc,
                          @RequestParam(required = false) Long jobId,
                          Principal principal,
                          Model model) throws Exception {
@@ -49,12 +53,22 @@ public class ResumeController {
         try {
             // Check if user is authenticated
             if (principal == null) {
-                model.addAttribute("error", "Please login to upload resumes");
-                return "upload-resume";
+                return showUploadError(model, "Please log in to upload a resume.", jobDesc);
+            }
+
+            if (file == null || file.isEmpty()) {
+                return showUploadError(model, "Choose a resume file before submitting.", jobDesc);
+            }
+
+            if (jobDesc == null || jobDesc.isBlank()) {
+                return showUploadError(model, "Paste the job description before submitting.", jobDesc);
             }
             
             // 1. Extract text using TikaService
             String text = tika.extractText(file);
+            if (text == null || text.isBlank()) {
+                return showUploadError(model, "We couldn't find readable text in that file. Try another PDF or Word document.", jobDesc);
+            }
 
             // 2. Extract skills using AiService
             String skillsPrompt = "Extract the technical skills from this resume as a comma-separated list: " + text;
@@ -92,9 +106,16 @@ public class ResumeController {
             return "result";
             
         } catch (Exception e) {
-            model.addAttribute("error", "Error processing resume: " + e.getMessage());
-            e.printStackTrace();
-            return "upload-resume";
+            log.error("Resume processing failed", e);
+            return showUploadError(model, "We couldn't process that resume. Check the file and try again.", jobDesc);
         }
+    }
+
+    private String showUploadError(Model model, String message, String jobDesc) {
+        model.addAttribute("error", message);
+        if (jobDesc != null) {
+            model.addAttribute("jobDesc", jobDesc);
+        }
+        return "upload-resume";
     }
 }
