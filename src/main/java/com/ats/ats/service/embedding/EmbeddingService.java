@@ -1,17 +1,20 @@
 package com.ats.ats.service.embedding;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 @Service
 public class EmbeddingService {
 
     private final WebClient webClient;
+    private final ObjectMapper objectMapper = new ObjectMapper();
     
     @Value("${openai.api.key:}")
     private String apiKey;
@@ -29,10 +32,10 @@ public class EmbeddingService {
         }
         
         try {
-            String requestBody = String.format(
-                "{\"input\": \"%s\", \"model\": \"text-embedding-ada-002\"}",
-                text.replace("\"", "\\\"").replace("\n", "\\n")
-            );
+            String requestBody = objectMapper.writeValueAsString(Map.of(
+                    "input", text,
+                    "model", "text-embedding-ada-002"
+            ));
             
             String response = webClient.post()
                     .uri("/v1/embeddings")
@@ -51,26 +54,22 @@ public class EmbeddingService {
     }
 
     private List<Double> parseEmbeddingResponse(String response) {
-        // Simple parsing of OpenAI embedding response
+        // Read the structured OpenAI embedding response.
         try {
-            int dataIndex = response.indexOf("\"embedding\":");
-            if (dataIndex == -1) {
+            JsonNode embedding = objectMapper.readTree(response)
+                    .path("data").path(0).path("embedding");
+            if (!embedding.isArray() || embedding.isEmpty()) {
                 return generateDummyEmbedding("");
             }
-            
-            String embeddingPart = response.substring(dataIndex + 12);
-            int start = embeddingPart.indexOf("[");
-            int end = embeddingPart.indexOf("]");
-            
-            if (start == -1 || end == -1) {
-                return generateDummyEmbedding("");
+
+            List<Double> values = new ArrayList<>(embedding.size());
+            for (JsonNode value : embedding) {
+                if (!value.isNumber()) {
+                    return generateDummyEmbedding("");
+                }
+                values.add(value.doubleValue());
             }
-            
-            String arrayStr = embeddingPart.substring(start + 1, end);
-            return Arrays.stream(arrayStr.split(","))
-                    .map(String::trim)
-                    .map(Double::parseDouble)
-                    .collect(Collectors.toList());
+            return values;
         } catch (Exception e) {
             return generateDummyEmbedding("");
         }

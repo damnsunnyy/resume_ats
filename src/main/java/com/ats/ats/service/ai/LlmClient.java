@@ -1,15 +1,19 @@
 package com.ats.ats.service.ai;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class LlmClient {
 
     private final WebClient webClient;
+    private final ObjectMapper objectMapper = new ObjectMapper();
     
     @Value("${openai.api.key:}")
     private String apiKey;
@@ -32,10 +36,11 @@ public class LlmClient {
         }
         
         try {
-            String requestBody = String.format(
-                "{\"model\": \"gpt-3.5-turbo\", \"messages\": [{\"role\": \"user\", \"content\": \"%s\"}], \"temperature\": 0.7}",
-                prompt.replace("\"", "\\\"").replace("\n", "\\n")
-            );
+            String requestBody = objectMapper.writeValueAsString(Map.of(
+                    "model", "gpt-3.5-turbo",
+                    "messages", List.of(Map.of("role", "user", "content", prompt)),
+                    "temperature", 0.7
+            ));
             
             String response = webClient.post()
                     .uri("/v1/chat/completions")
@@ -55,21 +60,11 @@ public class LlmClient {
 
     private String parseChatResponse(String response) {
         try {
-            // Extract content from OpenAI chat response
-            int contentIndex = response.indexOf("\"content\":");
-            if (contentIndex == -1) {
-                return generateDummyResponse("");
-            }
-            
-            String contentPart = response.substring(contentIndex + 10);
-            int start = contentPart.indexOf("\"");
-            int end = contentPart.indexOf("\"", start + 1);
-            
-            if (start == -1 || end == -1) {
-                return generateDummyResponse("");
-            }
-            
-            return contentPart.substring(start + 1, end);
+            JsonNode content = objectMapper.readTree(response)
+                    .path("choices").path(0).path("message").path("content");
+            return content.isTextual() && !content.asText().isBlank()
+                    ? content.asText()
+                    : generateDummyResponse("");
         } catch (Exception e) {
             return generateDummyResponse("");
         }
