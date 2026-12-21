@@ -63,6 +63,10 @@ public class ResumeController {
             if (jobDesc == null || jobDesc.isBlank()) {
                 return showUploadError(model, "Paste the job description before submitting.", jobDesc);
             }
+            jobDesc = jobDesc.trim();
+            if (jobDesc.length() > 10_000) {
+                return showUploadError(model, "Job descriptions must be 10,000 characters or fewer.", jobDesc.substring(0, 10_000));
+            }
             
             // 1. Extract text using TikaService
             String text = tika.extractText(file);
